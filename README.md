@@ -72,6 +72,27 @@ Run the tests (no API calls needed):
 
     python -m pytest
 
+## Run with Docker
+
+Docker is optional. It runs the project without installing Python or the libraries on your machine.
+
+1. Copy `.env.example` to `.env` and put your Groq API key in it (no quotes).
+2. Build the image:
+
+       docker build -t ticket-triage .
+
+3. Evaluate a labeled file that is already in the project:
+
+       docker run --rm --env-file .env ticket-triage python evaluate.py holdout.json
+
+To evaluate your own labeled file, mount its folder into the container:
+
+       docker run --rm --env-file .env -v "%cd%":/data ticket-triage python evaluate.py /data/my_tickets.json
+
+`%cd%` is the current folder in Windows CMD. Use `${PWD}` in PowerShell and `$(pwd)` on macOS/Linux.
+
+The API key is not stored in the image: `.dockerignore` excludes `.env`, and the key is passed when the container starts (`--env-file`).
+
 ## Project structure
 
     ticket-triage/
@@ -83,4 +104,6 @@ Run the tests (no API calls needed):
     ├── holdout.json           # Harder set
     ├── requirements.txt
     ├── .env.example
+    ├── Dockerfile             # Builds the image
+    ├── .dockerignore          # Keeps .env and caches out of the image
     └── README.md
