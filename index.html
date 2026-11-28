@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="script.js"></script>
+<head>
+    <meta charset="utf-8">
+    <title>Ticket Triage</title>
+</head>
+<body>
+    <h1>Ticket Triage</h1>
+    <textarea id="ticket" rows="6" cols="60" placeholder="Paste a support ticket here"></textarea>
+    <br>
+    <button id="send">Classify</button>
+    <pre id="result"></pre>
+
+
+<script>
+    const button = document.getElementById("send");
+    const textarea = document.getElementById("ticket");
+    const result = document.getElementById("result");
+
+    button.addEventListener("click", async () => {
+        result.textContent = "Loading...";
+        try {
+            const response = await fetch("/classify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: textarea.value })
+            });
+
+            if (!response.ok) {
+                if (response.status === 422) {
+                    result.textContent = "Text must be between 4 and 400 characters.";
+                } else {
+                    result.textContent = "Service unavailable, please try again later.";
+                }
+                return;
+            }
+
+            const data = await response.json();
+            result.textContent = JSON.stringify(data, null, 2);
+        } catch (error) {
+            result.textContent = "Cannot reach the server.";
+        }
+    });
+</script>
+
+</body>
+</html>

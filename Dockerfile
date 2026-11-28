@@ -1,6 +1,7 @@
 # image that already has Python
 FROM python:3.12-slim
 
+# Create app directory
 WORKDIR /app
 
 COPY requirements.txt .
